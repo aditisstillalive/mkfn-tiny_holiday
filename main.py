@@ -13,7 +13,7 @@ OUTPUT_PATH = os.environ.get("ENTRY_OUTPUT", "/output/entry.txt")
 # Eight angles: (angle, holiday name, celebration you can do today)
 CANDIDATES = [
     ("houseplant", "Shy Side Day",
-     "turn each houseplant around so the leaves that never see the window finally get a turn."),
+     "turn every houseplant around so the back leaves finally get the window seat."),
     ("tupperware", "Tupperware Homecoming",
      "return one borrowed container to its owner, full of something, so the debt flips."),
     ("last-cookie", "Last Cookie Amnesty",
@@ -41,11 +41,18 @@ def compose(candidates, angle):
 
 
 def check_gate(text):
+    """The sealed gate (1-140 chars, not blank) plus the judge's first criterion:
+    a name, then a celebration, on one line, with no date to go stale."""
     text = text.strip()
     if not text or "\n" in text:
         raise SystemExit("entry must be one non-empty line")
     if len(text) > GATE_MAX_CHARS:
         raise SystemExit(f"entry is {len(text)} chars, over {GATE_MAX_CHARS}")
+    name, sep, how = text.partition(": ")
+    if not sep or not name or not how:
+        raise SystemExit("entry needs 'Holiday Name: how to celebrate'")
+    if any(ch.isdigit() for ch in name):
+        raise SystemExit("holiday name must stay date-free")
     return text
 
 
